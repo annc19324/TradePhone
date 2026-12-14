@@ -5,18 +5,19 @@ export interface UploadedImageResult {
   sizeBytes: number;
 }
 
-async function compressImageIfNeeded(file: File): Promise<File> {
-  if (file.type === "image/gif" || file.size <= 450 * 1024) {
-    return file;
-  }
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // Keep under Vercel 4.5MB serverless limit
 
+async function compressPass(
+  file: File,
+  maxDim: number,
+  quality: number
+): Promise<File> {
   return new Promise((resolve) => {
     const img = new Image();
     const objectUrl = URL.createObjectURL(file);
 
     img.onload = () => {
       URL.revokeObjectURL(objectUrl);
-      const maxDim = 1600;
       let { width, height } = img;
       if (width > maxDim || height > maxDim) {
         if (width >= height) {
@@ -40,7 +41,7 @@ async function compressImageIfNeeded(file: File): Promise<File> {
       ctx.drawImage(img, 0, 0, width, height);
       canvas.toBlob(
         (blob) => {
-          if (!blob || blob.size >= file.size) {
+          if (!blob || (blob.size >= file.size && file.size <= MAX_UPLOAD_BYTES)) {
             resolve(file);
             return;
           }
@@ -53,7 +54,7 @@ async function compressImageIfNeeded(file: File): Promise<File> {
           resolve(compressed);
         },
         "image/webp",
-        0.84
+        quality
       );
     };
 
@@ -66,10 +67,26 @@ async function compressImageIfNeeded(file: File): Promise<File> {
   });
 }
 
+async function compressImageIfNeeded(file: File): Promise<File> {
+  if (file.type === "image/gif" || file.size <= 450 * 1024) {
+    return file;
+  }
+
+  let prepared = await compressPass(file, 1600, 0.84);
+  if (prepared.size > 3.8 * 1024 * 1024) {
+    prepared = await compressPass(prepared, 1280, 0.68);
+  }
+  return prepared;
+}
+
 export async function uploadImageFile(
   file: File
 ): Promise<UploadedImageResult> {
   const prepared = await compressImageIfNeeded(file);
+  if (prepared.size > MAX_UPLOAD_BYTES) {
+    throw new Error("Ảnh quá lớn (vượt quá 4MB sau khi nén). Vui lòng chọn ảnh nhẹ hơn.");
+  }
+
   const formData = new FormData();
   formData.append("file", prepared);
 

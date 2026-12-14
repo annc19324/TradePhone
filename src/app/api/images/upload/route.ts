@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth";
 import { dbQuery } from "@/lib/db";
 
+export const runtime = "nodejs";
+
 const ALLOWED_TYPES = new Set([
   "image/jpeg",
   "image/png",
@@ -10,7 +12,7 @@ const ALLOWED_TYPES = new Set([
   "image/avif",
 ]);
 
-const MAX_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
+const MAX_SIZE_BYTES = 4 * 1024 * 1024; // 4MB (safely under Vercel 4.5MB body limit)
 
 export async function POST(request: Request) {
   try {
@@ -41,7 +43,7 @@ export async function POST(request: Request) {
 
     if (file.size <= 0 || file.size > MAX_SIZE_BYTES) {
       return NextResponse.json(
-        { error: "Kích thước ảnh phải nhỏ hơn 5MB." },
+        { error: "Kích thước ảnh phải nhỏ hơn 4MB." },
         { status: 400 }
       );
     }

@@ -17,7 +17,7 @@ function createPool(): Pool {
     ssl: connectionString.includes("localhost")
       ? false
       : { rejectUnauthorized: false },
-    max: 10,
+    max: process.env.VERCEL ? 5 : 10,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 15000,
   });

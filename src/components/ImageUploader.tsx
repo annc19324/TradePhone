@@ -119,7 +119,7 @@ export function ImageUploader({
             : "Nhấn để chọn hoặc kéo thả nhiều ảnh điện thoại"}
         </p>
         <p className="mt-1 text-xs text-slate-500">
-          Hỗ trợ JPG, PNG, WebP (tự động nén tối ưu tốc độ tải, tối đa 5MB/ảnh)
+          Hỗ trợ JPG, PNG, WebP (tự động nén tối ưu tốc độ tải, tối đa 4MB/ảnh)
         </p>
       </div>
 

@@ -39,8 +39,12 @@ Website mua bán và thu cũ đổi mới (Trade-in) điện thoại với giao 
    ```
    Mở `http://localhost:3000`.
 
-## Triển khai (Vercel)
+## Triển khai lên Vercel (chỉ cần 1 nơi, không cần Render)
 
-1. Import repository GitHub vào Vercel.
-2. Cấu hình biến môi trường `DATABASE_URL` và `SESSION_SECRET` (và tùy chọn `ADMIN_USERNAME`, `ADMIN_PASSWORD`).
-3. Deploy — ảnh tải lên được lưu trữ bền vững trong PostgreSQL nên không cần dịch vụ lưu trữ tệp bên ngoài.
+Ứng dụng sử dụng Next.js App Router + Neon PostgreSQL (ảnh tải lên lưu trực tiếp trong PostgreSQL, tin nhắn dùng HTTP polling), nên **chỉ cần deploy lên Vercel là chạy đầy đủ mọi tính năng**. Tệp `vercel.json` đã cấu hình sẵn region `sin1` (Singapore) trùng vùng với Neon DB `ap-southeast-1` để tốc độ phản hồi nhanh nhất tại Việt Nam.
+
+1. Đăng nhập https://vercel.com và chọn **Add New -> Project**, import repository GitHub `annc19324/TradePhone`.
+2. Trong mục **Environment Variables**, thêm:
+   - `DATABASE_URL`: chuỗi kết nối Neon PostgreSQL của bạn
+   - `SESSION_SECRET`: chuỗi bảo mật bất kỳ dài tối thiểu 32 ký tự
+3. Nhấn **Deploy** và chờ khoảng 1 phút là web hoạt động ngay (tài khoản admin `kaiozean` đã được tạo sẵn trên Neon DB).
